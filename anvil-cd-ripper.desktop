@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Anvil CD Ripper
+GenericName=CD Ripper
+Comment=Rip a CD into your music library
+Exec=anvil-cd-ripper
+Icon=io.github.anvilripper.AnvilCDRipper
+Terminal=false
+Categories=AudioVideo;Audio;
+StartupNotify=true
+StartupWMClass=anvil-ripper

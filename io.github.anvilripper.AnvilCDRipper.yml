@@ -1,0 +1,132 @@
+# Anvil CD Ripper — Flatpak manifest
+#
+# The GNOME runtime already ships flac, lame, eject, wget, curl, python3, gio
+# and GTK3 + PyGObject, so only three things need bundling: cd-discid (a tiny
+# C program), cdparanoia (what abcde drives) and abcde itself (a shell script).
+#
+# The SMB share cannot be created from inside the sandbox — /etc/samba needs
+# root on the HOST — so the app stages a host-side launcher for that step
+# instead. Everything else runs sandboxed.
+app-id: io.github.anvilripper.AnvilCDRipper
+runtime: org.gnome.Platform
+runtime-version: '50'
+sdk: org.gnome.Sdk
+command: anvil-cd-ripper
+
+build-options:
+  # No debuginfo split. It shells out to eu-strip/debugedit, which flatpak-builder
+  # looks for at hard-coded /usr/bin paths; running the builder on the HOST (the
+  # only option without root here) those are absent, and the SDK's copies
+  # segfault against the host libelf. A release build wants neither anyway.
+  no-debuginfo: true
+
+finish-args:
+  # cdparanoia talks raw SCSI (SG_IO) to /dev/sr0 + /dev/sg*, so it needs the
+  # device nodes, not just a filesystem path.
+  - --device=all
+  # MusicBrainz, Cover Art Archive, Deezer, iTunes
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # The music library is chosen by the user at first run, so no single path can
+  # be whitelisted in advance.
+  - --filesystem=host
+  # writing metadata::custom-icon so Nautilus shows the cover on the folder
+  - --talk-name=org.gtk.vfs.*
+  - --filesystem=xdg-run/gvfsd
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - /share/doc
+  - '*.la'
+  - '*.a'
+
+modules:
+  # ---------------------------------------------------------------- cd-discid
+  # Reads the CD's table of contents and prints the CDDB disc id, which the app
+  # uses to detect the disc before ripping.
+  - name: cd-discid
+    buildsystem: simple
+    build-commands:
+      # NO CFLAGS override here: cd-discid's Makefile does
+      #   CFLAGS := -DVERSION="$(VERSION)" $(CFLAGS)
+      # and a command-line CFLAGS beats that := assignment, so passing one
+      # silently drops -DVERSION and the build dies on an undeclared VERSION.
+      - make
+      - make install PREFIX=/app DESTDIR=
+      # cd-discid is GPL-2+ / Artistic. The licence text must ship WITH the
+      # binary when we redistribute it — keep it under /share/licenses, which
+      # the cleanup rules below deliberately do not touch.
+      - mkdir -p /app/share/licenses/cd-discid
+      - cp -f COPYING* LICENSE* /app/share/licenses/cd-discid/ 2>/dev/null || true
+    sources:
+      - type: archive
+        url: https://deb.debian.org/debian/pool/main/c/cd-discid/cd-discid_1.4.orig.tar.gz
+        sha256: ffd68cd406309e764be6af4d5cbcc309e132c13f3597c6a4570a1f218edd2c63
+
+  # -------------------------------------------------------------- cdparanoia
+  # cdparanoia III 10.2 predates GCC 10's -fno-common default, so -fcommon is
+  # required or every global symbol collides at link time. It goes through
+  # configure, NOT `make CFLAGS=...`, because the Makefile bakes @TYPESIZES@
+  # into FLAGS and a command-line CFLAGS would drop it.
+  - name: cdparanoia
+    buildsystem: simple
+    build-commands:
+      - ./configure --prefix=/app CFLAGS="-O2 -fcommon"
+      - make
+      - make install
+      # cdparanoia is GPL-2+ (with LGPL-2.1+ parts). Ship its licence texts.
+      - mkdir -p /app/share/licenses/cdparanoia
+      - cp -f COPYING* LICENSE* /app/share/licenses/cdparanoia/ 2>/dev/null || true
+    sources:
+      - type: archive
+        url: https://downloads.xiph.org/releases/cdparanoia/cdparanoia-III-10.2.src.tgz
+        sha256: 005db45ef4ee017f5c32ec124f913a0546e77014266c6a1c50df902a55fe64df
+
+  # ------------------------------------------------------------------- abcde
+  # abcde's Makefile hard-codes sysconfdir=/etc (NOT under prefix), which would
+  # scatter abcde.conf outside the sandbox, so it is overridden explicitly.
+  - name: abcde
+    buildsystem: simple
+    build-commands:
+      - make install prefix=/app sysconfdir=/app/etc
+      # abcde is GPL-2+. Ship its licence text alongside the installed script.
+      - mkdir -p /app/share/licenses/abcde
+      - cp -f COPYING* LICENSE* /app/share/licenses/abcde/ 2>/dev/null || true
+    sources:
+      - type: archive
+        url: https://abcde.einval.com/download/abcde-2.9.3.tar.gz
+        sha256: 046cd0bba78dd4bbdcbcf82fe625865c60df35a005482de13a6699c5a3b83124
+    cleanup:
+      - /share/doc
+
+  # ------------------------------------------------------- the application
+  - name: anvil-cd-ripper
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 rip-cd-gui.py /app/bin/anvil-cd-ripper
+      - install -Dm644 icon.svg
+        /app/share/icons/hicolor/scalable/apps/io.github.anvilripper.AnvilCDRipper.svg
+      - install -Dm644 anvil-cd-ripper.desktop
+        /app/share/applications/io.github.anvilripper.AnvilCDRipper.desktop
+      # Flathub REQUIRES an AppStream MetaInfo file at this exact path/name, and
+      # it must declare project_license. Without it a submission is rejected.
+      - install -Dm644 io.github.anvilripper.AnvilCDRipper.metainfo.xml
+        /app/share/metainfo/io.github.anvilripper.AnvilCDRipper.metainfo.xml
+      # Our own GPL-3.0-or-later text.
+      - install -Dm644 LICENSE
+        /app/share/licenses/io.github.anvilripper.AnvilCDRipper/LICENSE
+    sources:
+      - type: file
+        path: rip-cd-gui.py
+      - type: file
+        path: icon.svg
+      - type: file
+        path: anvil-cd-ripper.desktop
+      - type: file
+        path: io.github.anvilripper.AnvilCDRipper.metainfo.xml
+      - type: file
+        path: LICENSE

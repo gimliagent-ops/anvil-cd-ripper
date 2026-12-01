@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AppStream MetaInfo for Anvil CD Ripper.
+
+  Flathub REQUIRES this file: it must live at /app/share/metainfo/ and be named
+  <app-id>.metainfo.xml, and it must carry both a metadata_license (the licence
+  of THIS file) and a project_license (the licence of the APPLICATION). A
+  submission is rejected without them.
+
+  The content licence of this file itself is CC0-1.0. The application is
+  GPL-3.0-or-later.
+
+  Replace the placeholder app-id and the URLs below with your own before
+  submitting.
+-->
+<component type="desktop-application">
+  <id>io.github.anvilripper.AnvilCDRipper</id>
+
+  <name>Anvil CD Ripper</name>
+  <summary>Rip audio CDs to FLAC with one click</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      Anvil CD Ripper is a graphical front-end for abcde, the command-line
+      audio CD encoder. It detects the disc, looks the album up in MusicBrainz
+      (falling back to GNUDB), rips to lossless FLAC with cdparanoia, and files
+      the result into a library folder of your choosing.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>One-click rip to FLAC, with optional MP3 or Ogg Vorbis copies</li>
+      <li>Album metadata fetched automatically, with a fallback source if the
+        first lookup fails</li>
+      <li>Cover art fetched from the Cover Art Archive and stamped on the album
+        folder, so it shows up in your file manager</li>
+      <li>Multi-disc set handling: flat, per-disc subfolders, or continuous
+        track numbering</li>
+      <li>Optional SMB share setup, so the library is reachable from other
+        machines on the network</li>
+      <li>Configurable drive, output folder, format, quality and paranoia
+        level</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.anvilripper.AnvilCDRipper.desktop</launchable>
+
+  <url type="homepage">https://github.com/anvilripper/anvil-cd-ripper</url>
+  <url type="bugtracker">https://github.com/anvilripper/anvil-cd-ripper/issues</url>
+
+  <developer id="io.github.anvilripper">
+    <name>Boorwulf</name>
+  </developer>
+
+  <content_rating type="oars-1.1"/>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>DiscBurning</category>
+  </categories>
+
+  <keywords>
+    <keyword>CD</keyword>
+    <keyword>rip</keyword>
+    <keyword>audio</keyword>
+    <keyword>FLAC</keyword>
+    <keyword>abcde</keyword>
+  </keywords>
+
+  <releases>
+    <release version="1.1.0" date="2026-12-01">
+      <description>
+        <p>
+          Share redacted logs: Settings then "Export redacted logs to share",
+          or run with --export-diagnostics. Writes ONE text file holding the
+          run logs, the config and your system details, with your home folder,
+          user name, host name, IP/MAC and e-mail replaced by placeholders
+          first, so it is safe to send for troubleshooting.
+        </p>
+        <p>
+          Cover art is far more reliable: the MusicBrainz release search now
+          retries when the server answers "busy" instead of giving up at once,
+          and the Cover Art Archive chain can fall back to Deezer.
+        </p>
+        <p>
+          Safety: the work-dir tidy-up never deletes a folder whose rip is
+          still running, and a second copy of the window refuses to start.
+        </p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-30">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

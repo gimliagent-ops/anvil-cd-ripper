@@ -1,0 +1,10 @@
+# build artifacts — distributed via Releases, not committed
+*.flatpak
+anvil-cd-ripper-flatpak.zip
+build-dir/
+.flatpak-builder/
+repo/
+
+# python
+__pycache__/
+*.pyc
