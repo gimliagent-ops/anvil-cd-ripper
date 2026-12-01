@@ -75,9 +75,10 @@
       <description>
         <p>
           Maintenance release. Points the project's home and bug-tracker links
-          at the real repository, and replaces the placeholder MusicBrainz
-          contact with the project URL so MusicBrainz can reach the maintainer
-          if a lookup misbehaves. No behaviour change.
+          at the real repository, replaces the placeholder MusicBrainz contact
+          with the project URL, and stops the redacted-log export from mangling
+          the app's own name when the host name shares a word with it. No
+          behaviour change.
         </p>
       </description>
     </release>

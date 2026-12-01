@@ -1803,9 +1803,16 @@ def _recent_logs(logdir, limit=3, max_bytes=600000):
 def build_diagnostics(settings):
     """The whole redacted diagnostics bundle as one string."""
     pairs = _redaction_pairs()
+    # The app's own name can share a word with the host name (e.g. the host
+    # "anvil" inside "Anvil CD Ripper"), so the host rule would rewrite it to
+    # "<host> CD Ripper" and the shared file would read as broken. Shield the
+    # name with a sentinel while the scrubbers run, then put it back.
+    _name = APP_NAME
+    _sentinel = "\x00APPNAME\x00"
 
     def scrub(t):
-        return redact_text(t, pairs)
+        return redact_text(t.replace(_name, _sentinel), pairs).replace(
+            _sentinel, _name)
 
     settings = settings or {}
     logdir = log_dir_of(settings)
