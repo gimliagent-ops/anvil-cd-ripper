@@ -60,11 +60,12 @@ from gi.repository import Gtk, Gdk, GLib, GdkPixbuf  # noqa: E402
 
 APP_NAME = "Anvil CD Ripper"
 APP_ID = "anvil-ripper"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 # MusicBrainz throttles generic/anonymous User-Agents — that is exactly why this
-# app ships its OWN metadata helper (MB_TOOL_SOURCE below). Put a real contact
-# here in your own build so MusicBrainz can reach you if the app misbehaves.
-MB_CONTACT_DEFAULT = "github.com/yourname/anvil-cd-ripper"
+# app ships its OWN metadata helper (MB_TOOL_SOURCE below). This is the project
+# contact MusicBrainz can reach if the app misbehaves; a user may override it in
+# Settings, and a blank value falls back to this default.
+MB_CONTACT_DEFAULT = "github.com/gimliagent-ops/anvil-cd-ripper"
 
 DRIVE_DEFAULT = "/dev/sr0"
 LIBRARY_DEFAULT = os.path.expanduser("~/Music/Albums")
@@ -573,7 +574,7 @@ import urllib.parse
 import urllib.request
 
 REAL = shutil.which("abcde-musicbrainz-tool") or "/usr/bin/abcde-musicbrainz-tool"
-UA = os.environ.get("MB_UA") or "anvil-ripper/1.1.0"
+UA = os.environ.get("MB_UA") or "anvil-ripper/1.1.1"
 WS = "https://musicbrainz.org/ws/2"
 
 

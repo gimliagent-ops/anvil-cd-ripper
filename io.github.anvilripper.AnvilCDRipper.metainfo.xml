@@ -47,8 +47,8 @@
 
   <launchable type="desktop-id">io.github.anvilripper.AnvilCDRipper.desktop</launchable>
 
-  <url type="homepage">https://github.com/anvilripper/anvil-cd-ripper</url>
-  <url type="bugtracker">https://github.com/anvilripper/anvil-cd-ripper/issues</url>
+  <url type="homepage">https://github.com/gimliagent-ops/anvil-cd-ripper</url>
+  <url type="bugtracker">https://github.com/gimliagent-ops/anvil-cd-ripper/issues</url>
 
   <developer id="io.github.anvilripper">
     <name>Boorwulf</name>
@@ -71,6 +71,16 @@
   </keywords>
 
   <releases>
+    <release version="1.1.1" date="2026-12-01">
+      <description>
+        <p>
+          Maintenance release. Points the project's home and bug-tracker links
+          at the real repository, and replaces the placeholder MusicBrainz
+          contact with the project URL so MusicBrainz can reach the maintainer
+          if a lookup misbehaves. No behaviour change.
+        </p>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-01">
       <description>
         <p>
